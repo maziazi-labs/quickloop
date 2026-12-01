@@ -1,6 +1,6 @@
 <div align="center">
 
-# quickloop-patch-review
+# Quickloop Patch Review
 
 **Deterministic closed-loop PR review, minimal patching, and verification agent for OpenClaw — powered by Kimi K3.1 Pro on Cerebras.**
 
