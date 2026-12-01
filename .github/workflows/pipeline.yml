@@ -24,13 +24,14 @@ jobs:
 
   # The four checks from CONTRIBUTING.md section 5. They target worker/ only:
   # demo-repo carries intentional bugs, so `cargo test --workspace` is red by design.
+  # No container image: a worker test shells out to `gh`, which the hosted runner has
+  # and the plain rust image does not.
   ci:
     concurrency:
       group: ci-${{ github.ref }}
       cancel-in-progress: ${{ github.event_name == 'pull_request' }}
     uses: maziazi-labs/ci-templates/.github/workflows/ci-universal.yml@v1
     with:
-      container-image: mirror.gcr.io/library/rust:1-bookworm
       test-command: |
         rustup component add rustfmt clippy
         cargo fmt --manifest-path worker/Cargo.toml -- --check
