@@ -1,0 +1,39 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
+      - '.gitignore'
+  push:
+    branches: [main]
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
+      - '.gitignore'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  secrets:
+    uses: maziazi-labs/ci-templates/.github/workflows/secret-scan.yml@v1
+
+  # The four checks from CONTRIBUTING.md section 5. They target worker/ only:
+  # demo-repo carries intentional bugs, so `cargo test --workspace` is red by design.
+  ci:
+    concurrency:
+      group: ci-${{ github.ref }}
+      cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+    uses: maziazi-labs/ci-templates/.github/workflows/ci-universal.yml@v1
+    with:
+      container-image: mirror.gcr.io/library/rust:1-bookworm
+      test-command: |
+        rustup component add rustfmt clippy
+        cargo fmt --manifest-path worker/Cargo.toml -- --check
+        cargo clippy --manifest-path worker/Cargo.toml -- -D warnings
+        cargo test --manifest-path worker/Cargo.toml
+        cargo build --manifest-path worker/Cargo.toml --release
